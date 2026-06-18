@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///C:/Users/USER/Downloads/ecommerce-schema_1.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Commerce / Marketplace Schema</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --border: #252b3b;
+    --accent: #4f8ef7;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --pk: #f59e0b;
+    --fk: #4f8ef7;
+    --field: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 24px 32px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  header p {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 32px 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 8px 16px;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-bottom: none;
+    transition: all 0.15s;
+    background: transparent;
+  }
+
+  .tab:hover { color: var(--text); background: var(--surface); }
+
+  .tab.active {
+    color: var(--accent);
+    background: var(--surface);
+    border-color: var(--border);
+    border-bottom-color: var(--surface);
+    margin-bottom: -1px;
+    z-index: 1;
+  }
+
+  .main {
+    display: flex;
+    gap: 0;
+    height: calc(100vh - 130px);
+  }
+
+  .schema-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+    display: none;
+  }
+
+  .schema-panel.active { display: block; }
+
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+
+  .table-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .table-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(79,142,247,0.15); }
+
+  .card-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-header h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .card-header .badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+  }
+
+  .badge-core { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .badge-commerce { background: rgba(167,139,250,0.15); color: var(--accent2); }
+  .badge-social { background: rgba(52,211,153,0.15); color: var(--accent3); }
+  .badge-ops { background: rgba(245,158,11,0.15); color: var(--warn); }
+
+  .field-list { padding: 8px 0; }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.4;
+    transition: background 0.1s;
+  }
+
+  .field-row:hover { background: rgba(255,255,255,0.03); }
+
+  .field-icon {
+    width: 16px;
+    text-align: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .field-name { color: var(--field); flex: 1; }
+  .field-name.pk-name { color: var(--pk); font-weight: 600; }
+  .field-name.fk-name { color: var(--fk); }
+
+  .field-type { color: var(--muted); font-size: 10.5px; flex-shrink: 0; }
+
+  .field-constraint {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .nn { background: rgba(100,116,139,0.2); color: var(--muted); }
+  .uq { background: rgba(52,211,153,0.15); color: var(--accent3); }
+  .idx { background: rgba(167,139,250,0.15); color: var(--accent2); }
+
+  .detail-panel {
+    width: 340px;
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px;
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+    background: var(--surface);
+  }
+
+  .detail-panel.open { display: flex; }
+
+  .detail-panel h2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .detail-panel .desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .detail-section h4 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .relation-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--field);
+  }
+
+  .relation-chip .arrow { color: var(--accent); }
+
+  .sql-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--field);
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .sql-kw { color: #7dd3fc; }
+  .sql-type { color: var(--accent2); }
+  .sql-const { color: var(--accent3); }
+  .sql-pk { color: var(--pk); }
+  .sql-comment { color: var(--muted); font-style: italic; }
+
+  .close-btn {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    align-self: flex-end;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .close-btn:hover { color: var(--text); }
+
+  /* SQL view */
+  .sql-view {
+    padding: 24px 32px;
+    display: none;
+  }
+
+  .sql-view.active { display: block; }
+
+  .sql-view pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+    color: var(--field);
+    white-space: pre;
+  }
+
+  /* ERD view */
+  .erd-view {
+    padding: 24px 32px;
+    display: none;
+  }
+  .erd-view.active { display: block; }
+  .erd-view svg { width: 100%; max-width: 900px; height: auto; display: block; }
+
+  /* Decisions tab */
+  .decisions-view { padding: 24px 32px; display: none; }
+  .decisions-view.active { display: block; }
+
+  .decision-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+
+  .decision-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .decision-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .tag-green { background: rgba(52,211,153,0.15); color: var(--accent3); }
+  .tag-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .tag-purple { background: rgba(167,139,250,0.15); color: var(--accent2); }
+  .tag-yellow { background: rgba(245,158,11,0.15); color: var(--warn); }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>// e-commerce_marketplace.schema</h1>
+    <p>15 tables · 5 domains · PostgreSQL-compatible</p>
+  </div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--pk)"></span>Primary Key</span>
+    <span><span class="dot" style="background:var(--fk)"></span>Foreign Key</span>
+    <span><span class="dot" style="background:var(--accent3)"></span>Unique</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(&#39;tables&#39;)">Tables</button>
+  <button class="tab" onclick="switchTab(&#39;sql&#39;)">SQL DDL</button>
+  <button class="tab" onclick="switchTab(&#39;decisions&#39;)">Design Notes</button>
+</div>
+
+<!-- TABLES VIEW -->
+<div id="tab-tables" class="main" style="display: flex;">
+  <div id="schema-panel" class="schema-panel active">
+    <div class="domain-grid" id="domainGrid"><div style="grid-column:1/-1;margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-family:&#39;IBM Plex Mono&#39;,monospace;padding-bottom:4px;border-bottom:1px solid var(--border)">👤 Core — Users &amp; Stores</div><div class="table-card" id="card-users" onclick="openDetail(&#39;users&#39;)">
+    <div class="card-header">
+      <h3>users</h3>
+      <span class="badge badge-core">Core</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">email</span>
+      <span class="field-type">VARCHAR(255)</span>
+      <span class="field-constraint uq">UQ</span><span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">password_hash</span>
+      <span class="field-type">TEXT</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">full_name</span>
+      <span class="field-type">VARCHAR(255)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">phone</span>
+      <span class="field-type">VARCHAR(30)</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">avatar_url</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">is_verified</span>
+      <span class="field-type">BOOLEAN</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">is_active</span>
+      <span class="field-type">BOOLEAN</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">created_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">updated_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-user_roles" onclick="openDetail(&#39;user_roles&#39;)">
+    <div class="card-header">
+      <h3>user_roles</h3>
+      <span class="badge badge-core">Core</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">user_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">role</span>
+      <span class="field-type">ENUM(buyer,seller,admin)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">granted_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-addresses" onclick="openDetail(&#39;addresses&#39;)">
+    <div class="card-header">
+      <h3>addresses</h3>
+      <span class="badge badge-core">Core</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">user_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">label</span>
+      <span class="field-type">VARCHAR(50)</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">line1</span>
+      <span class="field-type">TEXT</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">line2</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">city</span>
+      <span class="field-type">VARCHAR(100)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">state</span>
+      <span class="field-type">VARCHAR(100)</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">postal_code</span>
+      <span class="field-type">VARCHAR(20)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">country_code</span>
+      <span class="field-type">CHAR(2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">is_default</span>
+      <span class="field-type">BOOLEAN</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-stores" onclick="openDetail(&#39;stores&#39;)">
+    <div class="card-header">
+      <h3>stores</h3>
+      <span class="badge badge-core">Core</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">owner_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint uq">UQ</span><span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">name</span>
+      <span class="field-type">VARCHAR(255)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">slug</span>
+      <span class="field-type">VARCHAR(255)</span>
+      <span class="field-constraint uq">UQ</span><span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">description</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">logo_url</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">status</span>
+      <span class="field-type">ENUM(pending,active,suspended)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">commission_rate</span>
+      <span class="field-type">NUMERIC(5,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">created_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div style="grid-column:1/-1;margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-family:&#39;IBM Plex Mono&#39;,monospace;padding-bottom:4px;border-bottom:1px solid var(--border)">🛍️ Commerce — Products &amp; Catalog</div><div class="table-card" id="card-categories" onclick="openDetail(&#39;categories&#39;)">
+    <div class="card-header">
+      <h3>categories</h3>
+      <span class="badge badge-commerce">Commerce</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">parent_id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">name</span>
+      <span class="field-type">VARCHAR(255)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">slug</span>
+      <span class="field-type">VARCHAR(255)</span>
+      <span class="field-constraint uq">UQ</span><span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">description</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">image_url</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">sort_order</span>
+      <span class="field-type">INTEGER</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-products" onclick="openDetail(&#39;products&#39;)">
+    <div class="card-header">
+      <h3>products</h3>
+      <span class="badge badge-commerce">Commerce</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">store_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">category_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">title</span>
+      <span class="field-type">VARCHAR(500)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">description</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">base_price</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">currency</span>
+      <span class="field-type">CHAR(3)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">status</span>
+      <span class="field-type">ENUM(draft,active,paused,deleted)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">is_digital</span>
+      <span class="field-type">BOOLEAN</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">tags</span>
+      <span class="field-type">TEXT[]</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">created_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">updated_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-product_variants" onclick="openDetail(&#39;product_variants&#39;)">
+    <div class="card-header">
+      <h3>product_variants</h3>
+      <span class="badge badge-commerce">Commerce</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">product_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">sku</span>
+      <span class="field-type">VARCHAR(100)</span>
+      <span class="field-constraint uq">UQ</span><span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">attributes</span>
+      <span class="field-type">JSONB</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">price</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">compare_at_price</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">stock_qty</span>
+      <span class="field-type">INTEGER</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">weight_grams</span>
+      <span class="field-type">INTEGER</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">is_active</span>
+      <span class="field-type">BOOLEAN</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-product_images" onclick="openDetail(&#39;product_images&#39;)">
+    <div class="card-header">
+      <h3>product_images</h3>
+      <span class="badge badge-commerce">Commerce</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">product_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">url</span>
+      <span class="field-type">TEXT</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">alt_text</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">sort_order</span>
+      <span class="field-type">INTEGER</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div style="grid-column:1/-1;margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-family:&#39;IBM Plex Mono&#39;,monospace;padding-bottom:4px;border-bottom:1px solid var(--border)">📦 Orders — Checkout &amp; Payments</div><div class="table-card" id="card-orders" onclick="openDetail(&#39;orders&#39;)">
+    <div class="card-header">
+      <h3>orders</h3>
+      <span class="badge badge-ops">Orders</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">buyer_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">status</span>
+      <span class="field-type">ENUM(pending,confirmed,shipped,delivered,cancelled,refunded)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">subtotal</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">discount_total</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">shipping_total</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">tax_total</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">grand_total</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">currency</span>
+      <span class="field-type">CHAR(3)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">shipping_address</span>
+      <span class="field-type">JSONB</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">billing_address</span>
+      <span class="field-type">JSONB</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">notes</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">created_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">updated_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-order_items" onclick="openDetail(&#39;order_items&#39;)">
+    <div class="card-header">
+      <h3>order_items</h3>
+      <span class="badge badge-ops">Orders</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">order_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">variant_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">store_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">quantity</span>
+      <span class="field-type">INTEGER</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">unit_price</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">total_price</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">fulfillment_status</span>
+      <span class="field-type">ENUM(pending,shipped,delivered)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">tracking_number</span>
+      <span class="field-type">VARCHAR(100)</span>
+      
+    </div></div>
+  </div><div class="table-card" id="card-payments" onclick="openDetail(&#39;payments&#39;)">
+    <div class="card-header">
+      <h3>payments</h3>
+      <span class="badge badge-ops">Orders</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">order_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">provider</span>
+      <span class="field-type">VARCHAR(50)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">provider_payment_id</span>
+      <span class="field-type">VARCHAR(255)</span>
+      <span class="field-constraint uq">UQ</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">method</span>
+      <span class="field-type">ENUM(card,bank_transfer,wallet,crypto)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">amount</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">currency</span>
+      <span class="field-type">CHAR(3)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">status</span>
+      <span class="field-type">ENUM(pending,succeeded,failed,refunded)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">metadata</span>
+      <span class="field-type">JSONB</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">created_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-coupons" onclick="openDetail(&#39;coupons&#39;)">
+    <div class="card-header">
+      <h3>coupons</h3>
+      <span class="badge badge-ops">Orders</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">code</span>
+      <span class="field-type">VARCHAR(50)</span>
+      <span class="field-constraint uq">UQ</span><span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">type</span>
+      <span class="field-type">ENUM(percentage,fixed,free_shipping)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">value</span>
+      <span class="field-type">NUMERIC(10,2)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">min_order_value</span>
+      <span class="field-type">NUMERIC(12,2)</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">max_uses</span>
+      <span class="field-type">INTEGER</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">uses_count</span>
+      <span class="field-type">INTEGER</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">valid_from</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">valid_until</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">is_active</span>
+      <span class="field-type">BOOLEAN</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div style="grid-column:1/-1;margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-family:&#39;IBM Plex Mono&#39;,monospace;padding-bottom:4px;border-bottom:1px solid var(--border)">⭐ Social — Reviews &amp; Wishlists</div><div class="table-card" id="card-reviews" onclick="openDetail(&#39;reviews&#39;)">
+    <div class="card-header">
+      <h3>reviews</h3>
+      <span class="badge badge-social">Social</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">product_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">reviewer_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">order_item_id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">rating</span>
+      <span class="field-type">SMALLINT</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">title</span>
+      <span class="field-type">VARCHAR(255)</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">body</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">is_verified_purchase</span>
+      <span class="field-type">BOOLEAN</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">status</span>
+      <span class="field-type">ENUM(pending,approved,rejected)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">created_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div class="table-card" id="card-wishlists" onclick="openDetail(&#39;wishlists&#39;)">
+    <div class="card-header">
+      <h3>wishlists</h3>
+      <span class="badge badge-social">Social</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">user_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">product_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">added_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div><div style="grid-column:1/-1;margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-family:&#39;IBM Plex Mono&#39;,monospace;padding-bottom:4px;border-bottom:1px solid var(--border)">⚙️ Ops — Notifications</div><div class="table-card" id="card-notifications" onclick="openDetail(&#39;notifications&#39;)">
+    <div class="card-header">
+      <h3>notifications</h3>
+      <span class="badge badge-ops">Ops</span>
+    </div>
+    <div class="field-list"><div class="field-row">
+      <span class="field-icon">🔑</span>
+      <span class="field-name pk-name">id</span>
+      <span class="field-type">UUID</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">🔗</span>
+      <span class="field-name fk-name">user_id</span>
+      <span class="field-type">UUID</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">type</span>
+      <span class="field-type">VARCHAR(60)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">title</span>
+      <span class="field-type">VARCHAR(255)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">body</span>
+      <span class="field-type">TEXT</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">channel</span>
+      <span class="field-type">ENUM(in_app,email,sms,push)</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">is_read</span>
+      <span class="field-type">BOOLEAN</span>
+      <span class="field-constraint nn">NN</span>
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">metadata</span>
+      <span class="field-type">JSONB</span>
+      
+    </div><div class="field-row">
+      <span class="field-icon">·</span>
+      <span class="field-name">created_at</span>
+      <span class="field-type">TIMESTAMPTZ</span>
+      <span class="field-constraint nn">NN</span>
+    </div></div>
+  </div></div>
+  </div>
+  <div id="detailPanel" class="detail-panel">
+    <button class="close-btn" onclick="closeDetail()">×</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- SQL VIEW -->
+<div id="tab-sql" class="sql-view" style="overflow-y: auto; height: calc(-130px + 100vh); display: none;">
+  <pre id="sqlContent"><span class="sql-comment">-- ============================================================</span>
+<span class="sql-comment">--  E-Commerce / Marketplace Schema</span>
+<span class="sql-comment">--  PostgreSQL-compatible · <span class="sql-type">UUID</span> primary keys · <span class="sql-type">TIMESTAMPTZ</span></span>
+<span class="sql-comment">-- ============================================================</span>
+
+<span class="sql-comment">-- Extensions</span>
+<span class="sql-kw">CREATE</span> <span class="sql-kw">EXTENSION</span> <span class="sql-kw">IF</span> <span class="sql-kw">NOT</span> <span class="sql-kw">EXISTS</span> "pgcrypto";
+
+<span class="sql-comment">-- Enums</span>
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> user_role <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'buyer'</span>,<span class="sql-const">'seller'</span>,<span class="sql-const">'admin'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> store_status <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'pending'</span>,<span class="sql-const">'active'</span>,<span class="sql-const">'suspended'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> product_status <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'draft'</span>,<span class="sql-const">'active'</span>,<span class="sql-const">'paused'</span>,<span class="sql-const">'deleted'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> order_status <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'pending'</span>,<span class="sql-const">'confirmed'</span>,<span class="sql-const">'shipped'</span>,<span class="sql-const">'delivered'</span>,<span class="sql-const">'cancelled'</span>,<span class="sql-const">'refunded'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> fulfillment_status <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'pending'</span>,<span class="sql-const">'shipped'</span>,<span class="sql-const">'delivered'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> payment_method <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'card'</span>,<span class="sql-const">'bank_transfer'</span>,<span class="sql-const">'wallet'</span>,<span class="sql-const">'crypto'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> payment_status <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'pending'</span>,<span class="sql-const">'succeeded'</span>,<span class="sql-const">'failed'</span>,<span class="sql-const">'refunded'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> coupon_type <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'percentage'</span>,<span class="sql-const">'fixed'</span>,<span class="sql-const">'free_shipping'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> review_status <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'pending'</span>,<span class="sql-const">'approved'</span>,<span class="sql-const">'rejected'</span>);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TYPE</span> notification_channel <span class="sql-kw">AS</span> <span class="sql-kw">ENUM</span> (<span class="sql-const">'in_app'</span>,<span class="sql-const">'email'</span>,<span class="sql-const">'sms'</span>,<span class="sql-const">'push'</span>);
+
+<span class="sql-comment">-- ── Core ──────────────────────────────────────────────────</span>
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> users (
+  id             <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  email          <span class="sql-type">VARCHAR</span>(255) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">UNIQUE</span>,
+  password_hash  <span class="sql-type">TEXT</span> <span class="sql-kw">NOT</span> NULL,
+  full_name      <span class="sql-type">VARCHAR</span>(255) <span class="sql-kw">NOT</span> NULL,
+  phone          <span class="sql-type">VARCHAR</span>(30),
+  avatar_url     <span class="sql-type">TEXT</span>,
+  is_verified    <span class="sql-type">BOOLEAN</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> FALSE,
+  is_active      <span class="sql-type">BOOLEAN</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> TRUE,
+  created_at     <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW(),
+  updated_at     <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW()
+);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> user_roles (
+  id          <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  user_id     <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> users(id) <span class="sql-kw">ON</span> <span class="sql-kw">DELETE</span> <span class="sql-kw">CASCADE</span>,
+  role        user_role <span class="sql-kw">NOT</span> NULL,
+  granted_at  <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW(),
+  <span class="sql-kw">UNIQUE</span> (user_id, role)
+);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> addresses (
+  id           <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  user_id      <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> users(id) <span class="sql-kw">ON</span> <span class="sql-kw">DELETE</span> <span class="sql-kw">CASCADE</span>,
+  label        <span class="sql-type">VARCHAR</span>(50),
+  line1        <span class="sql-type">TEXT</span> <span class="sql-kw">NOT</span> NULL,
+  line2        <span class="sql-type">TEXT</span>,
+  city         <span class="sql-type">VARCHAR</span>(100) <span class="sql-kw">NOT</span> NULL,
+  state        <span class="sql-type">VARCHAR</span>(100),
+  postal_code  <span class="sql-type">VARCHAR</span>(20) <span class="sql-kw">NOT</span> NULL,
+  country_code <span class="sql-type">CHAR</span>(2) <span class="sql-kw">NOT</span> NULL,
+  is_default   <span class="sql-type">BOOLEAN</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> FALSE
+);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> stores (
+  id              <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  owner_id        <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">UNIQUE</span> <span class="sql-kw">REFERENCES</span> users(id),
+  name            <span class="sql-type">VARCHAR</span>(255) <span class="sql-kw">NOT</span> NULL,
+  slug            <span class="sql-type">VARCHAR</span>(255) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">UNIQUE</span>,
+  description     <span class="sql-type">TEXT</span>,
+  logo_url        <span class="sql-type">TEXT</span>,
+  status          store_status <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'pending'</span>,
+  commission_rate <span class="sql-type">NUMERIC</span>(5,2) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> 10.00,
+  created_at      <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW()
+);
+
+<span class="sql-comment">-- ── Commerce ──────────────────────────────────────────────</span>
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> categories (
+  id          <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  parent_id   <span class="sql-type">UUID</span> <span class="sql-kw">REFERENCES</span> categories(id),
+  name        <span class="sql-type">VARCHAR</span>(255) <span class="sql-kw">NOT</span> NULL,
+  slug        <span class="sql-type">VARCHAR</span>(255) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">UNIQUE</span>,
+  description <span class="sql-type">TEXT</span>,
+  image_url   <span class="sql-type">TEXT</span>,
+  sort_order  <span class="sql-type">INTEGER</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> 0
+);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> products (
+  id          <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  store_id    <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> stores(id),
+  category_id <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> categories(id),
+  title       <span class="sql-type">VARCHAR</span>(500) <span class="sql-kw">NOT</span> NULL,
+  description <span class="sql-type">TEXT</span>,
+  base_price  <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL,
+  currency    <span class="sql-type">CHAR</span>(3) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'USD'</span>,
+  status      product_status <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'draft'</span>,
+  is_digital  <span class="sql-type">BOOLEAN</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> FALSE,
+  tags        <span class="sql-type">TEXT</span>[],
+  created_at  <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW(),
+  updated_at  <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW()
+);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">INDEX</span> idx_products_store <span class="sql-kw">ON</span> products(store_id);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">INDEX</span> idx_products_category <span class="sql-kw">ON</span> products(category_id);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">INDEX</span> idx_products_status <span class="sql-kw">ON</span> products(status);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> product_variants (
+  id               <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  product_id       <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> products(id) <span class="sql-kw">ON</span> <span class="sql-kw">DELETE</span> <span class="sql-kw">CASCADE</span>,
+  sku              <span class="sql-type">VARCHAR</span>(100) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">UNIQUE</span>,
+  attributes       <span class="sql-type">JSONB</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'{}'</span>,
+  price            <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL,
+  compare_at_price <span class="sql-type">NUMERIC</span>(12,2),
+  stock_qty        <span class="sql-type">INTEGER</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> 0,
+  weight_grams     <span class="sql-type">INTEGER</span>,
+  is_active        <span class="sql-type">BOOLEAN</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> TRUE
+);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> product_images (
+  id         <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  product_id <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> products(id) <span class="sql-kw">ON</span> <span class="sql-kw">DELETE</span> <span class="sql-kw">CASCADE</span>,
+  url        <span class="sql-type">TEXT</span> <span class="sql-kw">NOT</span> NULL,
+  alt_text   <span class="sql-type">TEXT</span>,
+  sort_order <span class="sql-type">INTEGER</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> 0
+);
+
+<span class="sql-comment">-- ── Orders ────────────────────────────────────────────────</span>
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> orders (
+  id               <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  buyer_id         <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> users(id),
+  status           order_status <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'pending'</span>,
+  subtotal         <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL,
+  discount_total   <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> 0,
+  shipping_total   <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> 0,
+  tax_total        <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> 0,
+  grand_total      <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL,
+  currency         <span class="sql-type">CHAR</span>(3) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'USD'</span>,
+  shipping_address <span class="sql-type">JSONB</span> <span class="sql-kw">NOT</span> NULL,
+  billing_address  <span class="sql-type">JSONB</span> <span class="sql-kw">NOT</span> NULL,
+  notes            <span class="sql-type">TEXT</span>,
+  created_at       <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW(),
+  updated_at       <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW()
+);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">INDEX</span> idx_orders_buyer <span class="sql-kw">ON</span> orders(buyer_id);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">INDEX</span> idx_orders_status <span class="sql-kw">ON</span> orders(status);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> order_items (
+  id                 <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  order_id           <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> orders(id),
+  variant_id         <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> product_variants(id),
+  store_id           <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> stores(id),
+  quantity           <span class="sql-type">INTEGER</span> <span class="sql-kw">NOT</span> NULL,
+  unit_price         <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL,
+  total_price        <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL,
+  fulfillment_status fulfillment_status <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'pending'</span>,
+  tracking_number    <span class="sql-type">VARCHAR</span>(100)
+);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> payments (
+  id                  <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  order_id            <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> orders(id),
+  provider            <span class="sql-type">VARCHAR</span>(50) <span class="sql-kw">NOT</span> NULL,
+  provider_payment_id <span class="sql-type">VARCHAR</span>(255) <span class="sql-kw">UNIQUE</span>,
+  method              payment_method <span class="sql-kw">NOT</span> NULL,
+  amount              <span class="sql-type">NUMERIC</span>(12,2) <span class="sql-kw">NOT</span> NULL,
+  currency            <span class="sql-type">CHAR</span>(3) <span class="sql-kw">NOT</span> NULL,
+  status              payment_status <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'pending'</span>,
+  metadata            <span class="sql-type">JSONB</span>,
+  created_at          <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW()
+);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> coupons (
+  id              <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  code            <span class="sql-type">VARCHAR</span>(50) <span class="sql-kw">NOT</span> NULL <span class="sql-kw">UNIQUE</span>,
+  type            coupon_type <span class="sql-kw">NOT</span> NULL,
+  value           <span class="sql-type">NUMERIC</span>(10,2) <span class="sql-kw">NOT</span> NULL,
+  min_order_value <span class="sql-type">NUMERIC</span>(12,2),
+  max_uses        <span class="sql-type">INTEGER</span>,
+  uses_count      <span class="sql-type">INTEGER</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> 0,
+  valid_from      <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL,
+  valid_until     <span class="sql-type">TIMESTAMPTZ</span>,
+  is_active       <span class="sql-type">BOOLEAN</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> TRUE
+);
+
+<span class="sql-comment">-- ── Social ────────────────────────────────────────────────</span>
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> reviews (
+  id                   <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  product_id           <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> products(id),
+  reviewer_id          <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> users(id),
+  order_item_id        <span class="sql-type">UUID</span> <span class="sql-kw">REFERENCES</span> order_items(id),
+  rating               <span class="sql-type">SMALLINT</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">CHECK</span> (rating <span class="sql-kw">BETWEEN</span> 1 <span class="sql-kw">AND</span> 5),
+  title                <span class="sql-type">VARCHAR</span>(255),
+  body                 <span class="sql-type">TEXT</span>,
+  is_verified_purchase <span class="sql-type">BOOLEAN</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> FALSE,
+  status               review_status <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> <span class="sql-const">'pending'</span>,
+  created_at           <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW(),
+  <span class="sql-kw">UNIQUE</span> (product_id, reviewer_id)
+);
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> wishlists (
+  id         <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  user_id    <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> users(id) <span class="sql-kw">ON</span> <span class="sql-kw">DELETE</span> <span class="sql-kw">CASCADE</span>,
+  product_id <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> products(id) <span class="sql-kw">ON</span> <span class="sql-kw">DELETE</span> <span class="sql-kw">CASCADE</span>,
+  added_at   <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW(),
+  <span class="sql-kw">UNIQUE</span> (user_id, product_id)
+);
+
+<span class="sql-comment">-- ── Ops ───────────────────────────────────────────────────</span>
+
+<span class="sql-kw">CREATE</span> <span class="sql-kw">TABLE</span> notifications (
+  id         <span class="sql-type">UUID</span> <span class="sql-kw">PRIMARY</span> <span class="sql-kw">KEY</span> <span class="sql-kw">DEFAULT</span> gen_random_uuid(),
+  user_id    <span class="sql-type">UUID</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">REFERENCES</span> users(id) <span class="sql-kw">ON</span> <span class="sql-kw">DELETE</span> <span class="sql-kw">CASCADE</span>,
+  type       <span class="sql-type">VARCHAR</span>(60) <span class="sql-kw">NOT</span> NULL,
+  title      <span class="sql-type">VARCHAR</span>(255) <span class="sql-kw">NOT</span> NULL,
+  body       <span class="sql-type">TEXT</span>,
+  channel    notification_channel <span class="sql-kw">NOT</span> NULL,
+  is_read    <span class="sql-type">BOOLEAN</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> FALSE,
+  metadata   <span class="sql-type">JSONB</span>,
+  created_at <span class="sql-type">TIMESTAMPTZ</span> <span class="sql-kw">NOT</span> NULL <span class="sql-kw">DEFAULT</span> NOW()
+);
+<span class="sql-kw">CREATE</span> <span class="sql-kw">INDEX</span> idx_notifications_user_unread <span class="sql-kw">ON</span> notifications(user_id) <span class="sql-kw">WHERE</span> is_read = FALSE;</pre>
+</div>
+
+<!-- DECISIONS VIEW -->
+<div id="tab-decisions" class="decisions-view" style="overflow-y: auto; height: calc(-130px + 100vh); display: none;">
+    <div class="decision-card">
+      <span class="tag tag-blue">Identity</span>
+      <h3>UUID primary keys everywhere</h3>
+      <p>UUIDs avoid auto-increment leakage (competitors can't estimate your order volume), are safe to generate client-side, and work naturally in distributed/sharded environments. Slight storage overhead is worth it at scale.</p>
+    </div>
+  
+    <div class="decision-card">
+      <span class="tag tag-yellow">Commerce</span>
+      <h3>product_variants holds stock &amp; price — not products</h3>
+      <p>A product is a concept (Nike Air Max); a variant is what you actually buy (size 10, black). Inventory deduction, pricing overrides, and SKU barcodes all live at variant level. This prevents a massive amount of application-level branching.</p>
+    </div>
+  
+    <div class="decision-card">
+      <span class="tag tag-green">Data Integrity</span>
+      <h3>Address snapshots in orders (JSONB), not FK</h3>
+      <p>If you FK to addresses and a user deletes or edits their address book, historical orders become wrong. Storing a JSONB snapshot at order-creation time means records are always accurate, even years later.</p>
+    </div>
+  
+    <div class="decision-card">
+      <span class="tag tag-purple">Catalog</span>
+      <h3>Self-referencing categories for unlimited depth</h3>
+      <p>categories.parent_id references categories.id. This lets you do: Electronics → Phones → Smartphones → Android without schema changes. Use a recursive CTE to query breadcrumbs or full trees.</p>
+    </div>
+  
+    <div class="decision-card">
+      <span class="tag tag-blue">Multi-seller</span>
+      <h3>order_items stores store_id directly</h3>
+      <p>In a marketplace, a single cart checkout can span multiple sellers. Storing store_id on each line item lets you split order fulfillment, calculate per-seller payouts, and enforce per-store shipping logic cleanly.</p>
+    </div>
+  
+    <div class="decision-card">
+      <span class="tag tag-green">Trust</span>
+      <h3>Reviews link to order_item_id for verified purchase badge</h3>
+      <p>Any user can leave a review, but if order_item_id is set and is_verified_purchase = TRUE, you know they actually bought it. This prevents fake reviews and allows you to weight verified reviews higher.</p>
+    </div>
+  
+    <div class="decision-card">
+      <span class="tag tag-yellow">Payments</span>
+      <h3>Payments are separate from orders (one-to-many)</h3>
+      <p>A single order may have multiple payment attempts (first card failed, retry with second). Keeping payments as a child table with a status column gives you a full audit trail without corrupting the order record.</p>
+    </div>
+  
+    <div class="decision-card">
+      <span class="tag tag-purple">Roles</span>
+      <h3>user_roles table (not a column) for multi-role support</h3>
+      <p>A single user can be both a buyer and a seller simultaneously. A role ENUM column on users would force you to pick one. A junction table scales to any number of roles with no schema changes.</p>
+    </div>
+  
+    <div class="decision-card">
+      <span class="tag tag-blue">Performance</span>
+      <h3>Selective indexes for common query patterns</h3>
+      <p>products indexed on store_id, category_id, and status. orders indexed on buyer_id and status. Partial index on notifications for unread rows only (WHERE is_read = FALSE) — keeps it tiny and fast for the common case.</p>
+    </div>
+  </div>
+
+<script>
+const tables = [
+  {
+    name: "users",
+    domain: "core",
+    badge: "Core",
+    badgeClass: "badge-core",
+    desc: "All platform participants: buyers, sellers, and admins. Role-based via user_roles.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "email", type: "VARCHAR(255)", uq: true, nn: true },
+      { name: "password_hash", type: "TEXT", nn: true },
+      { name: "full_name", type: "VARCHAR(255)", nn: true },
+      { name: "phone", type: "VARCHAR(30)" },
+      { name: "avatar_url", type: "TEXT" },
+      { name: "is_verified", type: "BOOLEAN", nn: true },
+      { name: "is_active", type: "BOOLEAN", nn: true },
+      { name: "created_at", type: "TIMESTAMPTZ", nn: true },
+      { name: "updated_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "users → user_roles (one-to-many)",
+      "users → addresses (one-to-many)",
+      "users → stores (one-to-one, seller)",
+      "users → orders (one-to-many, buyer)",
+      "users → reviews (one-to-many, author)",
+    ],
+  },
+  {
+    name: "user_roles",
+    domain: "core",
+    badge: "Core",
+    badgeClass: "badge-core",
+    desc: "Multi-role support. A user can be both buyer and seller simultaneously.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "user_id", type: "UUID", fk: true, nn: true },
+      { name: "role", type: "ENUM(buyer,seller,admin)", nn: true },
+      { name: "granted_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "user_roles → users (many-to-one)",
+    ],
+  },
+  {
+    name: "addresses",
+    domain: "core",
+    badge: "Core",
+    badgeClass: "badge-core",
+    desc: "Reusable address book per user. Shipping and billing use snapshots for historical accuracy.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "user_id", type: "UUID", fk: true, nn: true },
+      { name: "label", type: "VARCHAR(50)" },
+      { name: "line1", type: "TEXT", nn: true },
+      { name: "line2", type: "TEXT" },
+      { name: "city", type: "VARCHAR(100)", nn: true },
+      { name: "state", type: "VARCHAR(100)" },
+      { name: "postal_code", type: "VARCHAR(20)", nn: true },
+      { name: "country_code", type: "CHAR(2)", nn: true },
+      { name: "is_default", type: "BOOLEAN", nn: true },
+    ],
+    relations: [
+      "addresses → users (many-to-one)",
+    ],
+  },
+  {
+    name: "stores",
+    domain: "core",
+    badge: "Core",
+    badgeClass: "badge-core",
+    desc: "Seller storefronts. Each seller owns exactly one store.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "owner_id", type: "UUID", fk: true, uq: true, nn: true },
+      { name: "name", type: "VARCHAR(255)", nn: true },
+      { name: "slug", type: "VARCHAR(255)", uq: true, nn: true },
+      { name: "description", type: "TEXT" },
+      { name: "logo_url", type: "TEXT" },
+      { name: "status", type: "ENUM(pending,active,suspended)", nn: true },
+      { name: "commission_rate", type: "NUMERIC(5,2)", nn: true },
+      { name: "created_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "stores → users (many-to-one, owner)",
+      "stores → products (one-to-many)",
+    ],
+  },
+  {
+    name: "categories",
+    domain: "commerce",
+    badge: "Commerce",
+    badgeClass: "badge-commerce",
+    desc: "Self-referencing tree for unlimited depth category hierarchy.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "parent_id", type: "UUID", fk: true },
+      { name: "name", type: "VARCHAR(255)", nn: true },
+      { name: "slug", type: "VARCHAR(255)", uq: true, nn: true },
+      { name: "description", type: "TEXT" },
+      { name: "image_url", type: "TEXT" },
+      { name: "sort_order", type: "INTEGER", nn: true },
+    ],
+    relations: [
+      "categories → categories (self-referencing tree)",
+      "categories → products (one-to-many)",
+    ],
+  },
+  {
+    name: "products",
+    domain: "commerce",
+    badge: "Commerce",
+    badgeClass: "badge-commerce",
+    desc: "Base product listing. Variants hold SKU-level data like size or color.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "store_id", type: "UUID", fk: true, nn: true },
+      { name: "category_id", type: "UUID", fk: true, nn: true },
+      { name: "title", type: "VARCHAR(500)", nn: true },
+      { name: "description", type: "TEXT" },
+      { name: "base_price", type: "NUMERIC(12,2)", nn: true },
+      { name: "currency", type: "CHAR(3)", nn: true },
+      { name: "status", type: "ENUM(draft,active,paused,deleted)", nn: true },
+      { name: "is_digital", type: "BOOLEAN", nn: true },
+      { name: "tags", type: "TEXT[]" },
+      { name: "created_at", type: "TIMESTAMPTZ", nn: true },
+      { name: "updated_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "products → stores (many-to-one)",
+      "products → categories (many-to-one)",
+      "products → product_variants (one-to-many)",
+      "products → product_images (one-to-many)",
+      "products → reviews (one-to-many)",
+    ],
+  },
+  {
+    name: "product_variants",
+    domain: "commerce",
+    badge: "Commerce",
+    badgeClass: "badge-commerce",
+    desc: "SKU-level variants (e.g. size M, colour Red). price/stock live here.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "product_id", type: "UUID", fk: true, nn: true },
+      { name: "sku", type: "VARCHAR(100)", uq: true, nn: true },
+      { name: "attributes", type: "JSONB", nn: true },
+      { name: "price", type: "NUMERIC(12,2)", nn: true },
+      { name: "compare_at_price", type: "NUMERIC(12,2)" },
+      { name: "stock_qty", type: "INTEGER", nn: true },
+      { name: "weight_grams", type: "INTEGER" },
+      { name: "is_active", type: "BOOLEAN", nn: true },
+    ],
+    relations: [
+      "product_variants → products (many-to-one)",
+      "product_variants → order_items (one-to-many)",
+    ],
+  },
+  {
+    name: "product_images",
+    domain: "commerce",
+    badge: "Commerce",
+    badgeClass: "badge-commerce",
+    desc: "Ordered gallery images per product.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "product_id", type: "UUID", fk: true, nn: true },
+      { name: "url", type: "TEXT", nn: true },
+      { name: "alt_text", type: "TEXT" },
+      { name: "sort_order", type: "INTEGER", nn: true },
+    ],
+    relations: [
+      "product_images → products (many-to-one)",
+    ],
+  },
+  {
+    name: "orders",
+    domain: "orders",
+    badge: "Orders",
+    badgeClass: "badge-ops",
+    desc: "A buyer's purchase record. Stores address snapshots to preserve historical accuracy.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "buyer_id", type: "UUID", fk: true, nn: true },
+      { name: "status", type: "ENUM(pending,confirmed,shipped,delivered,cancelled,refunded)", nn: true },
+      { name: "subtotal", type: "NUMERIC(12,2)", nn: true },
+      { name: "discount_total", type: "NUMERIC(12,2)", nn: true },
+      { name: "shipping_total", type: "NUMERIC(12,2)", nn: true },
+      { name: "tax_total", type: "NUMERIC(12,2)", nn: true },
+      { name: "grand_total", type: "NUMERIC(12,2)", nn: true },
+      { name: "currency", type: "CHAR(3)", nn: true },
+      { name: "shipping_address", type: "JSONB", nn: true },
+      { name: "billing_address", type: "JSONB", nn: true },
+      { name: "notes", type: "TEXT" },
+      { name: "created_at", type: "TIMESTAMPTZ", nn: true },
+      { name: "updated_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "orders → users (many-to-one, buyer)",
+      "orders → order_items (one-to-many)",
+      "orders → payments (one-to-many)",
+    ],
+  },
+  {
+    name: "order_items",
+    domain: "orders",
+    badge: "Orders",
+    badgeClass: "badge-ops",
+    desc: "Line items within an order. Price is snapshotted at time of purchase.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "order_id", type: "UUID", fk: true, nn: true },
+      { name: "variant_id", type: "UUID", fk: true, nn: true },
+      { name: "store_id", type: "UUID", fk: true, nn: true },
+      { name: "quantity", type: "INTEGER", nn: true },
+      { name: "unit_price", type: "NUMERIC(12,2)", nn: true },
+      { name: "total_price", type: "NUMERIC(12,2)", nn: true },
+      { name: "fulfillment_status", type: "ENUM(pending,shipped,delivered)", nn: true },
+      { name: "tracking_number", type: "VARCHAR(100)" },
+    ],
+    relations: [
+      "order_items → orders (many-to-one)",
+      "order_items → product_variants (many-to-one)",
+      "order_items → stores (many-to-one)",
+    ],
+  },
+  {
+    name: "payments",
+    domain: "orders",
+    badge: "Orders",
+    badgeClass: "badge-ops",
+    desc: "Payment attempts and outcomes. Supports multiple payment methods per order.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "order_id", type: "UUID", fk: true, nn: true },
+      { name: "provider", type: "VARCHAR(50)", nn: true },
+      { name: "provider_payment_id", type: "VARCHAR(255)", uq: true },
+      { name: "method", type: "ENUM(card,bank_transfer,wallet,crypto)", nn: true },
+      { name: "amount", type: "NUMERIC(12,2)", nn: true },
+      { name: "currency", type: "CHAR(3)", nn: true },
+      { name: "status", type: "ENUM(pending,succeeded,failed,refunded)", nn: true },
+      { name: "metadata", type: "JSONB" },
+      { name: "created_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "payments → orders (many-to-one)",
+    ],
+  },
+  {
+    name: "coupons",
+    domain: "orders",
+    badge: "Orders",
+    badgeClass: "badge-ops",
+    desc: "Discount codes with usage limits and validity windows.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "code", type: "VARCHAR(50)", uq: true, nn: true },
+      { name: "type", type: "ENUM(percentage,fixed,free_shipping)", nn: true },
+      { name: "value", type: "NUMERIC(10,2)", nn: true },
+      { name: "min_order_value", type: "NUMERIC(12,2)" },
+      { name: "max_uses", type: "INTEGER" },
+      { name: "uses_count", type: "INTEGER", nn: true },
+      { name: "valid_from", type: "TIMESTAMPTZ", nn: true },
+      { name: "valid_until", type: "TIMESTAMPTZ" },
+      { name: "is_active", type: "BOOLEAN", nn: true },
+    ],
+    relations: [],
+  },
+  {
+    name: "reviews",
+    domain: "social",
+    badge: "Social",
+    badgeClass: "badge-social",
+    desc: "Product reviews by verified buyers. Rating aggregates computed in application or via DB view.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "product_id", type: "UUID", fk: true, nn: true },
+      { name: "reviewer_id", type: "UUID", fk: true, nn: true },
+      { name: "order_item_id", type: "UUID", fk: true },
+      { name: "rating", type: "SMALLINT", nn: true },
+      { name: "title", type: "VARCHAR(255)" },
+      { name: "body", type: "TEXT" },
+      { name: "is_verified_purchase", type: "BOOLEAN", nn: true },
+      { name: "status", type: "ENUM(pending,approved,rejected)", nn: true },
+      { name: "created_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "reviews → products (many-to-one)",
+      "reviews → users (many-to-one, reviewer)",
+      "reviews → order_items (many-to-one, verified purchase link)",
+    ],
+  },
+  {
+    name: "wishlists",
+    domain: "social",
+    badge: "Social",
+    badgeClass: "badge-social",
+    desc: "User saved products. Composite unique constraint prevents duplicates.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "user_id", type: "UUID", fk: true, nn: true },
+      { name: "product_id", type: "UUID", fk: true, nn: true },
+      { name: "added_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "wishlists → users (many-to-one)",
+      "wishlists → products (many-to-one)",
+    ],
+  },
+  {
+    name: "notifications",
+    domain: "ops",
+    badge: "Ops",
+    badgeClass: "badge-ops",
+    desc: "In-app notification log. Channel and read state for each user event.",
+    fields: [
+      { name: "id", type: "UUID", pk: true },
+      { name: "user_id", type: "UUID", fk: true, nn: true },
+      { name: "type", type: "VARCHAR(60)", nn: true },
+      { name: "title", type: "VARCHAR(255)", nn: true },
+      { name: "body", type: "TEXT" },
+      { name: "channel", type: "ENUM(in_app,email,sms,push)", nn: true },
+      { name: "is_read", type: "BOOLEAN", nn: true },
+      { name: "metadata", type: "JSONB" },
+      { name: "created_at", type: "TIMESTAMPTZ", nn: true },
+    ],
+    relations: [
+      "notifications → users (many-to-one)",
+    ],
+  },
+];
+
+function renderDomain(label, key) {
+  const group = tables.filter(t => t.domain === key);
+  let html = `<div style="grid-column:1/-1;margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;padding-bottom:4px;border-bottom:1px solid var(--border)">${label}</div>`;
+  group.forEach(t => {
+    html += renderCard(t);
+  });
+  return html;
+}
+
+function renderCard(t) {
+  const fieldsHtml = t.fields.map(f => {
+    let icon = '·';
+    let nameClass = 'field-name';
+    let constraintHtml = '';
+    if (f.pk) { icon = '🔑'; nameClass = 'field-name pk-name'; }
+    else if (f.fk) { icon = '🔗'; nameClass = 'field-name fk-name'; }
+    if (f.uq) constraintHtml += `<span class="field-constraint uq">UQ</span>`;
+    if (f.nn && !f.pk) constraintHtml += `<span class="field-constraint nn">NN</span>`;
+    return `<div class="field-row">
+      <span class="field-icon">${icon}</span>
+      <span class="${nameClass}">${f.name}</span>
+      <span class="field-type">${f.type}</span>
+      ${constraintHtml}
+    </div>`;
+  }).join('');
+
+  return `<div class="table-card" id="card-${t.name}" onclick="openDetail('${t.name}')">
+    <div class="card-header">
+      <h3>${t.name}</h3>
+      <span class="badge ${t.badgeClass}">${t.badge}</span>
+    </div>
+    <div class="field-list">${fieldsHtml}</div>
+  </div>`;
+}
+
+function buildGrid() {
+  const grid = document.getElementById('domainGrid');
+  grid.innerHTML =
+    renderDomain('👤 Core — Users & Stores', 'core') +
+    renderDomain('🛍️ Commerce — Products & Catalog', 'commerce') +
+    renderDomain('📦 Orders — Checkout & Payments', 'orders') +
+    renderDomain('⭐ Social — Reviews & Wishlists', 'social') +
+    renderDomain('⚙️ Ops — Notifications', 'ops');
+}
+
+function openDetail(name) {
+  const t = tables.find(x => x.name === name);
+  document.querySelectorAll('.table-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('card-' + name).classList.add('selected');
+
+  const fieldsSQL = t.fields.map(f => {
+    let line = `  <span class="sql-pk">${f.name}</span> <span class="sql-type">${f.type}</span>`;
+    if (f.pk) line += ` <span class="sql-const">PRIMARY KEY</span>`;
+    if (f.nn && !f.pk) line += ` <span class="sql-const">NOT NULL</span>`;
+    if (f.uq) line += ` <span class="sql-const">UNIQUE</span>`;
+    return line;
+  }).join(',\n');
+
+  const fkLines = t.fields.filter(f => f.fk && f.name !== 'parent_id').map(f => {
+    const ref = f.name.replace('_id', 's').replace('owner_id', 'users').replace('buyer_id', 'users').replace('reviewer_id', 'users');
+    return `  <span class="sql-kw">FOREIGN KEY</span> (${f.name}) <span class="sql-kw">REFERENCES</span> ${ref}(id)`;
+  }).join(',\n');
+
+  const relHtml = t.relations.map(r => {
+    const parts = r.split('→');
+    return `<div class="relation-chip"><span>${parts[0].trim()}</span><span class="arrow">→</span><span>${parts[1] ? parts[1].trim() : ''}</span></div>`;
+  }).join('');
+
+  document.getElementById('detailContent').innerHTML = `
+    <h2>${t.name}</h2>
+    <p class="desc">${t.desc}</p>
+    <div class="detail-section">
+      <h4>Relationships</h4>
+      ${relHtml || '<p style="color:var(--muted);font-size:12px">No relationships</p>'}
+    </div>
+    <div class="detail-section">
+      <h4>Quick DDL</h4>
+      <div class="sql-block"><span class="sql-kw">CREATE TABLE</span> ${t.name} (\n${fieldsSQL}${fkLines ? ',\n' + fkLines : ''}\n);</div>
+    </div>
+  `;
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('open');
+  document.querySelectorAll('.table-card').forEach(c => c.classList.remove('selected'));
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-tables').style.display = 'none';
+  document.getElementById('tab-sql').style.display = 'none';
+  document.getElementById('tab-decisions').style.display = 'none';
+  if (tab === 'tables') document.getElementById('tab-tables').style.display = 'flex';
+  if (tab === 'sql') { document.getElementById('tab-sql').style.display = 'block'; buildSQL(); }
+  if (tab === 'decisions') { document.getElementById('tab-decisions').style.display = 'block'; buildDecisions(); }
+}
+
+function buildSQL() {
+  const sql = `-- ============================================================
+--  E-Commerce / Marketplace Schema
+--  PostgreSQL-compatible · UUID primary keys · TIMESTAMPTZ
+-- ============================================================
+
+-- Extensions
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- Enums
+CREATE TYPE user_role AS ENUM ('buyer','seller','admin');
+CREATE TYPE store_status AS ENUM ('pending','active','suspended');
+CREATE TYPE product_status AS ENUM ('draft','active','paused','deleted');
+CREATE TYPE order_status AS ENUM ('pending','confirmed','shipped','delivered','cancelled','refunded');
+CREATE TYPE fulfillment_status AS ENUM ('pending','shipped','delivered');
+CREATE TYPE payment_method AS ENUM ('card','bank_transfer','wallet','crypto');
+CREATE TYPE payment_status AS ENUM ('pending','succeeded','failed','refunded');
+CREATE TYPE coupon_type AS ENUM ('percentage','fixed','free_shipping');
+CREATE TYPE review_status AS ENUM ('pending','approved','rejected');
+CREATE TYPE notification_channel AS ENUM ('in_app','email','sms','push');
+
+-- ── Core ──────────────────────────────────────────────────
+
+CREATE TABLE users (
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email          VARCHAR(255) NOT NULL UNIQUE,
+  password_hash  TEXT NOT NULL,
+  full_name      VARCHAR(255) NOT NULL,
+  phone          VARCHAR(30),
+  avatar_url     TEXT,
+  is_verified    BOOLEAN NOT NULL DEFAULT FALSE,
+  is_active      BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE user_roles (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role        user_role NOT NULL,
+  granted_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, role)
+);
+
+CREATE TABLE addresses (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  label        VARCHAR(50),
+  line1        TEXT NOT NULL,
+  line2        TEXT,
+  city         VARCHAR(100) NOT NULL,
+  state        VARCHAR(100),
+  postal_code  VARCHAR(20) NOT NULL,
+  country_code CHAR(2) NOT NULL,
+  is_default   BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE stores (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id        UUID NOT NULL UNIQUE REFERENCES users(id),
+  name            VARCHAR(255) NOT NULL,
+  slug            VARCHAR(255) NOT NULL UNIQUE,
+  description     TEXT,
+  logo_url        TEXT,
+  status          store_status NOT NULL DEFAULT 'pending',
+  commission_rate NUMERIC(5,2) NOT NULL DEFAULT 10.00,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ── Commerce ──────────────────────────────────────────────
+
+CREATE TABLE categories (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  parent_id   UUID REFERENCES categories(id),
+  name        VARCHAR(255) NOT NULL,
+  slug        VARCHAR(255) NOT NULL UNIQUE,
+  description TEXT,
+  image_url   TEXT,
+  sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE products (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  store_id    UUID NOT NULL REFERENCES stores(id),
+  category_id UUID NOT NULL REFERENCES categories(id),
+  title       VARCHAR(500) NOT NULL,
+  description TEXT,
+  base_price  NUMERIC(12,2) NOT NULL,
+  currency    CHAR(3) NOT NULL DEFAULT 'USD',
+  status      product_status NOT NULL DEFAULT 'draft',
+  is_digital  BOOLEAN NOT NULL DEFAULT FALSE,
+  tags        TEXT[],
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_products_store ON products(store_id);
+CREATE INDEX idx_products_category ON products(category_id);
+CREATE INDEX idx_products_status ON products(status);
+
+CREATE TABLE product_variants (
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id       UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  sku              VARCHAR(100) NOT NULL UNIQUE,
+  attributes       JSONB NOT NULL DEFAULT '{}',
+  price            NUMERIC(12,2) NOT NULL,
+  compare_at_price NUMERIC(12,2),
+  stock_qty        INTEGER NOT NULL DEFAULT 0,
+  weight_grams     INTEGER,
+  is_active        BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE product_images (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  url        TEXT NOT NULL,
+  alt_text   TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+-- ── Orders ────────────────────────────────────────────────
+
+CREATE TABLE orders (
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  buyer_id         UUID NOT NULL REFERENCES users(id),
+  status           order_status NOT NULL DEFAULT 'pending',
+  subtotal         NUMERIC(12,2) NOT NULL,
+  discount_total   NUMERIC(12,2) NOT NULL DEFAULT 0,
+  shipping_total   NUMERIC(12,2) NOT NULL DEFAULT 0,
+  tax_total        NUMERIC(12,2) NOT NULL DEFAULT 0,
+  grand_total      NUMERIC(12,2) NOT NULL,
+  currency         CHAR(3) NOT NULL DEFAULT 'USD',
+  shipping_address JSONB NOT NULL,
+  billing_address  JSONB NOT NULL,
+  notes            TEXT,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_orders_buyer ON orders(buyer_id);
+CREATE INDEX idx_orders_status ON orders(status);
+
+CREATE TABLE order_items (
+  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id           UUID NOT NULL REFERENCES orders(id),
+  variant_id         UUID NOT NULL REFERENCES product_variants(id),
+  store_id           UUID NOT NULL REFERENCES stores(id),
+  quantity           INTEGER NOT NULL,
+  unit_price         NUMERIC(12,2) NOT NULL,
+  total_price        NUMERIC(12,2) NOT NULL,
+  fulfillment_status fulfillment_status NOT NULL DEFAULT 'pending',
+  tracking_number    VARCHAR(100)
+);
+
+CREATE TABLE payments (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id            UUID NOT NULL REFERENCES orders(id),
+  provider            VARCHAR(50) NOT NULL,
+  provider_payment_id VARCHAR(255) UNIQUE,
+  method              payment_method NOT NULL,
+  amount              NUMERIC(12,2) NOT NULL,
+  currency            CHAR(3) NOT NULL,
+  status              payment_status NOT NULL DEFAULT 'pending',
+  metadata            JSONB,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE coupons (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code            VARCHAR(50) NOT NULL UNIQUE,
+  type            coupon_type NOT NULL,
+  value           NUMERIC(10,2) NOT NULL,
+  min_order_value NUMERIC(12,2),
+  max_uses        INTEGER,
+  uses_count      INTEGER NOT NULL DEFAULT 0,
+  valid_from      TIMESTAMPTZ NOT NULL,
+  valid_until     TIMESTAMPTZ,
+  is_active       BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- ── Social ────────────────────────────────────────────────
+
+CREATE TABLE reviews (
+  id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id           UUID NOT NULL REFERENCES products(id),
+  reviewer_id          UUID NOT NULL REFERENCES users(id),
+  order_item_id        UUID REFERENCES order_items(id),
+  rating               SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  title                VARCHAR(255),
+  body                 TEXT,
+  is_verified_purchase BOOLEAN NOT NULL DEFAULT FALSE,
+  status               review_status NOT NULL DEFAULT 'pending',
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (product_id, reviewer_id)
+);
+
+CREATE TABLE wishlists (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  added_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, product_id)
+);
+
+-- ── Ops ───────────────────────────────────────────────────
+
+CREATE TABLE notifications (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type       VARCHAR(60) NOT NULL,
+  title      VARCHAR(255) NOT NULL,
+  body       TEXT,
+  channel    notification_channel NOT NULL,
+  is_read    BOOLEAN NOT NULL DEFAULT FALSE,
+  metadata   JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_notifications_user_unread ON notifications(user_id) WHERE is_read = FALSE;`;
+
+  document.getElementById('sqlContent').innerHTML = sql
+    .replace(/--.*$/gm, m => `<span class="sql-comment">${m}</span>`)
+    .replace(/\b(CREATE|TABLE|INDEX|EXTENSION|TYPE|AS|ENUM|IF|NOT|EXISTS|PRIMARY|KEY|DEFAULT|UNIQUE|REFERENCES|ON|DELETE|CASCADE|CHECK|BETWEEN|AND|WHERE)\b/g,
+      m => `<span class="sql-kw">${m}</span>`)
+    .replace(/\b(UUID|TEXT|VARCHAR|CHAR|BOOLEAN|INTEGER|SMALLINT|NUMERIC|JSONB|TIMESTAMPTZ)\b/g,
+      m => `<span class="sql-type">${m}</span>`)
+    .replace(/'[^']+'/g, m => `<span class="sql-const">${m}</span>`);
+}
+
+function buildDecisions() {
+  const decisions = [
+    { tag: 'tag-blue', tagLabel: 'Identity', title: 'UUID primary keys everywhere', body: 'UUIDs avoid auto-increment leakage (competitors can\'t estimate your order volume), are safe to generate client-side, and work naturally in distributed/sharded environments. Slight storage overhead is worth it at scale.' },
+    { tag: 'tag-yellow', tagLabel: 'Commerce', title: 'product_variants holds stock & price — not products', body: 'A product is a concept (Nike Air Max); a variant is what you actually buy (size 10, black). Inventory deduction, pricing overrides, and SKU barcodes all live at variant level. This prevents a massive amount of application-level branching.' },
+    { tag: 'tag-green', tagLabel: 'Data Integrity', title: 'Address snapshots in orders (JSONB), not FK', body: 'If you FK to addresses and a user deletes or edits their address book, historical orders become wrong. Storing a JSONB snapshot at order-creation time means records are always accurate, even years later.' },
+    { tag: 'tag-purple', tagLabel: 'Catalog', title: 'Self-referencing categories for unlimited depth', body: 'categories.parent_id references categories.id. This lets you do: Electronics → Phones → Smartphones → Android without schema changes. Use a recursive CTE to query breadcrumbs or full trees.' },
+    { tag: 'tag-blue', tagLabel: 'Multi-seller', title: 'order_items stores store_id directly', body: 'In a marketplace, a single cart checkout can span multiple sellers. Storing store_id on each line item lets you split order fulfillment, calculate per-seller payouts, and enforce per-store shipping logic cleanly.' },
+    { tag: 'tag-green', tagLabel: 'Trust', title: 'Reviews link to order_item_id for verified purchase badge', body: 'Any user can leave a review, but if order_item_id is set and is_verified_purchase = TRUE, you know they actually bought it. This prevents fake reviews and allows you to weight verified reviews higher.' },
+    { tag: 'tag-yellow', tagLabel: 'Payments', title: 'Payments are separate from orders (one-to-many)', body: 'A single order may have multiple payment attempts (first card failed, retry with second). Keeping payments as a child table with a status column gives you a full audit trail without corrupting the order record.' },
+    { tag: 'tag-purple', tagLabel: 'Roles', title: 'user_roles table (not a column) for multi-role support', body: 'A single user can be both a buyer and a seller simultaneously. A role ENUM column on users would force you to pick one. A junction table scales to any number of roles with no schema changes.' },
+    { tag: 'tag-blue', tagLabel: 'Performance', title: 'Selective indexes for common query patterns', body: 'products indexed on store_id, category_id, and status. orders indexed on buyer_id and status. Partial index on notifications for unread rows only (WHERE is_read = FALSE) — keeps it tiny and fast for the common case.' },
+  ];
+
+  document.getElementById('tab-decisions').innerHTML = decisions.map(d => `
+    <div class="decision-card">
+      <span class="tag ${d.tag}">${d.tagLabel}</span>
+      <h3>${d.title}</h3>
+      <p>${d.body}</p>
+    </div>
+  `).join('');
+}
+
+// Init
+buildGrid();
+document.getElementById('tab-tables').style.display = 'flex';
+</script>
+
+
+</body></html>
